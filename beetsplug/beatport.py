@@ -31,6 +31,7 @@ import beets.ui
 from beets.autotag.hooks import AlbumInfo, TrackInfo, Distance
 from beets.plugins import BeetsPlugin
 from beets.util import confit
+from beets.util.id_extractors import beatport_id_regex
 
 
 AUTH_ERRORS = (TokenRequestDenied, TokenMissing, VerifierMissing)
@@ -257,6 +258,9 @@ class BeatportTrack(BeatportObject):
 
 
 class BeatportPlugin(BeetsPlugin):
+    data_source = "Beatport"
+    id_regex = beatport_id_regex
+
     def __init__(self):
         super(BeatportPlugin, self).__init__()
         self.config.add({
@@ -367,9 +371,12 @@ class BeatportPlugin(BeetsPlugin):
         or None if the release is not found.
         """
         self._log.debug(u'Searching for release {0}', release_id)
-        match = re.search(r'(^|beatport\.com/release/.+/)(\d+)$', release_id)
-        if not match:
+
+        release_id = self._get_id("album", release_id, self.id_regex)
+        if release_id is None:
+            self._log.debug("Not a valid Beatport release ID.")
             return None
+
         release = self.client.get_release(match.group(2))
         album = self._get_album_info(release)
         return album
