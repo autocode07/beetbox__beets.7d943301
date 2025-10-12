@@ -150,19 +150,8 @@ def apply_(obj, data):
 class EditPlugin(plugins.BeetsPlugin):
 
     def __init__(self):
-        super(EditPlugin, self).__init__()
-
-        self.config.add({
-            # The default fields to edit.
-            'albumfields': 'album albumartist',
-            'itemfields': 'track title artist album',
-
-            # Silently ignore any changes to these fields.
-            'ignore_fields': 'id path',
-        })
-
-        self.register_listener('before_choose_candidate',
-                               self.before_choose_candidate_listener)
+        """TODO: Implement this function"""
+        pass
 
     def commands(self):
         edit_command = ui.Subcommand(

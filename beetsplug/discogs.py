@@ -133,24 +133,28 @@ class DiscogsPlugin(BeetsPlugin):
         matching an album and artist (if not various).
         """
         if not self.discogs_client:
-            return
-
+            return []
+    
+        # Construct the search query
         if va_likely:
+            # For various artists, search by album name only
             query = album
         else:
-            query = '%s %s' % (artist, album)
-        try:
-            return self.get_albums(query)
-        except DiscogsAPIError as e:
-            self._log.debug(u'API Error: {0} (query: {1})', e, query)
-            if e.status_code == 401:
-                self.reset_auth()
-                return self.candidates(items, artist, album, va_likely)
+            # For regular albums, search by artist and album
+            if artist and album:
+                query = u'{0} {1}'.format(artist, album)
+            elif album:
+                query = album
+            elif artist:
+                query = artist
             else:
                 return []
-        except CONNECTION_ERRORS:
-            self._log.debug(u'Connection error in album search', exc_info=True)
+    
+        if not query.strip():
             return []
+    
+        # Use the existing get_albums method to search Discogs
+        return self.get_albums(query)
 
     def album_for_id(self, album_id):
         """Fetches an album by its Discogs ID and returns an AlbumInfo object
