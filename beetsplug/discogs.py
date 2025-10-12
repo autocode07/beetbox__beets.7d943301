@@ -92,33 +92,31 @@ class DiscogsPlugin(BeetsPlugin):
         return self.config['tokenfile'].get(confit.Filename(in_app_dir=True))
 
     def authenticate(self, c_key, c_secret):
-        # Get the link for the OAuth page.
-        auth_client = Client(USER_AGENT, c_key, c_secret)
-        try:
-            _, _, url = auth_client.get_authorize_url()
-        except CONNECTION_ERRORS as e:
-            self._log.debug(u'connection error: {0}', e)
-            raise beets.ui.UserError(u'communication with Discogs failed')
-
-        beets.ui.print_(u"To authenticate with Discogs, visit:")
-        beets.ui.print_(url)
-
-        # Ask for the code and validate it.
-        code = beets.ui.input_(u"Enter the code:")
-        try:
-            token, secret = auth_client.get_access_token(code)
-        except DiscogsAPIError:
-            raise beets.ui.UserError(u'Discogs authorization failed')
-        except CONNECTION_ERRORS as e:
-            self._log.debug(u'connection error: {0}', e)
-            raise beets.ui.UserError(u'Discogs token request failed')
-
-        # Save the token for later use.
-        self._log.debug(u'Discogs token {0}, secret {1}', token, secret)
+        """Authenticate with Discogs API using OAuth and save token to file."""
+        # Create client for authentication
+        client = Client(USER_AGENT, c_key, c_secret)
+    
+        # Get request token and authorization URL
+        request_token, request_secret, auth_url = client.get_authorize_url()
+    
+        # Prompt user to authorize
+        print("Please visit this URL to authorize the application:")
+        print(auth_url)
+        oauth_verifier = input("Enter the verification code: ").strip()
+    
+        # Get access token
+        access_token, access_secret = client.get_access_token(oauth_verifier)
+    
+        # Save token to file
+        tokendata = {
+            'token': access_token,
+            'secret': access_secret
+        }
+    
         with open(self._tokenfile(), 'w') as f:
-            json.dump({'token': token, 'secret': secret}, f)
-
-        return token, secret
+            json.dump(tokendata, f)
+    
+        return access_token, access_secret
 
     def album_distance(self, items, album_info, mapping):
         """Returns the album distance.

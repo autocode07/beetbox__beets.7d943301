@@ -145,5 +145,7 @@ random_cmd.func = random_func
 
 
 class Random(BeetsPlugin):
+
     def commands(self):
-        return [random_cmd]
+        """TODO: Implement this function"""
+        pass
