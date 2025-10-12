@@ -164,12 +164,18 @@ def query_from_strings(query_cls, model_cls, prefixes, query_parts):
     strings in the format used by parse_query_part. `model_cls`
     determines how queries are constructed from strings.
     """
-    subqueries = []
+    if not query_parts:
+        return query.TrueQuery()
+    
+    queries = []
     for part in query_parts:
-        subqueries.append(construct_query_part(model_cls, prefixes, part))
-    if not subqueries:  # No terms in query.
-        subqueries = [query.TrueQuery()]
-    return query_cls(subqueries)
+        q = construct_query_part(model_cls, prefixes, part)
+        queries.append(q)
+    
+    if len(queries) == 1:
+        return queries[0]
+    
+    return query_cls(queries)
 
 
 def construct_sort_part(model_cls, part):

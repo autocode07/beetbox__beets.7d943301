@@ -744,18 +744,8 @@ class Server(BaseServer):
     """
 
     def __init__(self, library, host, port, password):
-        try:
-            from beetsplug.bpd import gstplayer
-        except ImportError as e:
-            # This is a little hacky, but it's the best I know for now.
-            if e.args[0].endswith(' gst'):
-                raise NoGstreamerError()
-            else:
-                raise
-        super(Server, self).__init__(host, port, password)
-        self.lib = library
-        self.player = gstplayer.GstPlayer(self.play_finished)
-        self.cmd_update(None)
+        """TODO: Implement this function"""
+        pass
 
     def run(self):
         self.player.run()
