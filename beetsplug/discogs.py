@@ -418,12 +418,12 @@ class DiscogsPlugin(BeetsPlugin):
                 _, _, subindex = self.get_track_index(track['position'])
                 if subindex:
                     if subindex.rjust(len(raw_tracklist)) > prev_subindex:
-                        # Subtrack still part of the current main track.
-                        subtracks.append(track)
-                    else:
                         # Subtrack part of a new group (..., 1.3, *2.1*, ...).
                         add_merged_subtracks(tracklist, subtracks)
                         subtracks = [track]
+                    else:
+                        # Subtrack still part of the current main track.
+                        subtracks.append(track)
                     prev_subindex = subindex.rjust(len(raw_tracklist))
                     continue
 
